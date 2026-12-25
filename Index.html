@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0e0e11">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Jet Cash - Aviator Game</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none; }
+  body { background-color: #0e0e11; color: #fff; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+  
+  /* Header */
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #18191f; border-bottom: 1px solid #2a2b33; }
+  .logo { font-size: 20px; font-weight: 900; color: #e50914; letter-spacing: 1px; font-style: italic; }
+  .balance-box { background: #23252e; padding: 6px 14px; border-radius: 20px; font-weight: 700; color: #2ecc71; border: 1px solid #323542; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .reset-btn { background: #323542; color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; cursor: pointer; display: none; }
+
+  /* History bar */
+  .history { display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; background: #131419; scrollbar-width: none; }
+  .history::-webkit-scrollbar { display: none; }
+  .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .badge.low { background: rgba(52, 152, 219, 0.2); color: #3498db; }
+  .badge.mid { background: rgba(155, 89, 182, 0.2); color: #bb6bd9; }
+  .badge.high { background: rgba(241, 196, 15, 0.2); color: #f1c40f; }
+
+  /* Game Canvas Area */
+  .game-area { position: relative; flex: 1; background: radial-gradient(circle at bottom left, #2b1322 0%, #0e0e11 70%); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .multiplier-overlay { position: absolute; text-align: center; pointer-events: none; z-index: 5; }
+  .mult-text { font-size: 56px; font-weight: 900; text-shadow: 0 4px 20px rgba(0,0,0,0.8); transition: color 0.1s; }
+  .status-text { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; color: #aaa; }
+  .crashed .mult-text { color: #e50914; }
+  .crashed .status-text { color: #e50914; }
+  .cashed .mult-text { color: #2ecc71; }
+
+  /* Controls */
+  .controls { background: #18191f; padding: 14px 16px 24px; border-top: 1px solid #2a2b33; display: flex; flex-direction: column; gap: 12px; }
+  .bet-row { display: flex; gap: 10px; align-items: center; }
+  .bet-input-wrap { flex: 1; display: flex; align-items: center; background: #0e0e11; border: 1px solid #323542; border-radius: 12px; padding: 4px; }
+  .step-btn { background: #23252e; color: #fff; border: none; width: 38px; height: 38px; border-radius: 8px; font-size: 20px; font-weight: bold; cursor: pointer; }
+  .step-btn:active { background: #323542; }
+  #betInput { width: 100%; background: transparent; border: none; color: #fff; text-align: center; font-size: 18px; font-weight: 800; outline: none; }
+  
+  .quick-bets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .q-btn { background: #23252e; border: 1px solid #323542; color: #ccc; padding: 6px 0; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .q-btn:active { background: #323542; color: #fff; }
+
+  /* Main Action Button */
+  #actionBtn { width: 100%; height: 60px; border: none; border-radius: 14px; font-size: 20px; font-weight: 900; text-transform: uppercase; cursor: pointer; color: #fff; transition: transform 0.1s, background 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+  #actionBtn:active { transform: scale(0.98); }
+  .btn-bet { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+  .btn-wait { background: #e67e22; }
+  .btn-cashout { background: linear-gradient(135deg, #f39c12, #d35400); animation: pulse 1s infinite; }
+  .btn-disabled { background: #323542; color: #777; cursor: not-allowed; }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.6); }
+    70% { box-shadow: 0 0 0 12px rgba(243, 156, 18, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">✈️ JET CASH</div>
+    <div class="balance-box">
+      <span id="balanceDisplay">1000.00</span> <span style="font-size:12px;color:#888;">PCT</span>
+      <button id="resetBtn" class="reset-btn" title="Reîncarcă 1000 PCT" onclick="resetBalance()">↻</button>
+    </div>
+  </div>
+
+  <div class="history" id="historyBar"></div>
+
+  <div class="game-area" id="gameArea">
+    <canvas id="gameCanvas"></canvas>
+    <div class="multiplier-overlay">
+      <div class="mult-text" id="multText">1.00x</div>
+      <div class="status-text" id="statusText">Pregătire rundă...</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="bet-row">
+      <div class="bet-input-wrap">
+        <button class="step-btn" onclick="adjustBet(-10)">-</button>
+        <input type="number" id="betInput" value="50" min="1" max="10000">
+        <button class="step-btn" onclick="adjustBet(10)">+</button>
+      </div>
+    </div>
+    <div class="quick-bets">
+      <button class="q-btn" onclick="setBet(10)">10</button>
+      <button class="q-btn" onclick="setBet(50)">50</button>
+      <button class="q-btn" onclick="setBet(100)">100</button>
+      <button class="q-btn" onclick="doubleBet()">2X</button>
+    </div>
+    <button id="actionBtn" class="btn-bet" onclick="handleAction()">PARIAZĂ</button>
+  </div>
+
+<script>
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playTone(freq, type, duration, vol = 0.1) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  let balance = parseFloat(localStorage.getItem('crash_balance')) || 1000.00;
+  let history = JSON.parse(localStorage.getItem('crash_history')) || [1.45, 3.20, 1.12, 8.54, 2.10];
+  let gameState = 'WAITING';
+  let currentMult = 1.00;
+  let crashPoint = 1.00;
+  let startTime = 0;
+  
+  let hasBetNextRound = false;
+  let activeBet = 0;
+  let cashedOut = false;
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const multText = document.getElementById('multText');
+  const statusText = document.getElementById('statusText');
+  const actionBtn = document.getElementById('actionBtn');
+  const balanceDisplay = document.getElementById('balanceDisplay');
+  const resetBtn = document.getElementById('resetBtn');
+  const betInput = document.getElementById('betInput');
+  const gameArea = document.getElementById('gameArea');
+  const historyBar = document.getElementById('historyBar');
+
+  function updateUI() {
+    balanceDisplay.textContent = balance.toFixed(2);
+    localStorage.setItem('crash_balance', balance.toFixed(2));
+    resetBtn.style.display = (balance < 10 && activeBet === 0) ? 'inline-block' : 'none';
+    
+    historyBar.innerHTML = history.map(val => {
+      let cls = val < 2 ? 'low' : (val < 5 ? 'mid' : 'high');
+      return `<div class="badge ${cls}">${val.toFixed(2)}x</div>`;
+    }).join('');
+  }
+
+  function resetBalance() {
+    balance = 1000.00;
+    updateUI();
+  }
+
+  function adjustBet(amount) {
+    let val = parseFloat(betInput.value) || 0;
+    betInput.value = Math.max(1, Math.min(balance, val + amount));
+  }
+  function setBet(amount) { betInput.value = Math.min(balance, amount); }
+  function doubleBet() {
+    let val = parseFloat(betInput.value) || 10;
+    betInput.value = Math.min(balance, val * 2);
+  }
+
+  function generateCrashPoint() {
+    const r = Math.random();
+    if (r < 0.04) return 1.00;
+    const crash = 0.96 / (1 - r);
+    return Math.min(100, Math.max(1.01, Math.floor(crash * 100) / 100));
+  }
+
+  function handleAction() {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    
+    if (gameState === 'WAITING' || gameState === 'CRASHED') {
+      if (!hasBetNextRound) {
+        let bet = parseFloat(betInput.value);
+        if (isNaN(bet) || bet <= 0 || bet > balance) return;
+        balance -= bet;
+        activeBet = bet;
+        hasBetNextRound = true;
+        playTone(440, 'sine', 0.1);
+        updateButton();
+        updateUI();
+      } else {
+        balance += activeBet;
+        activeBet = 0;
+        hasBetNextRound = false;
+        updateButton();
+        updateUI();
+      }
+    } else if (gameState === 'FLYING' && activeBet > 0 && !cashedOut) {
+      cashedOut = true;
+      let winAmount = activeBet * currentMult;
+      balance += winAmount;
+      activeBet = 0;
+      gameArea.classList.add('cashed');
+      statusText.textContent = `AI CÂȘTIGAT +${winAmount.toFixed(2)} PCT!`;
+      playTone(600, 'triangle', 0.15);
+      setTimeout(() => playTone(800, 'triangle', 0.25), 100);
+      updateButton();
+      updateUI();
+    }
+  }
+
+  function updateButton() {
+    actionBtn.className = '';
+    if (gameState === 'WAITING' || gameState === 'CRASHED') {
+      if (hasBetNextRound) {
+        actionBtn.textContent = `ANULEAZĂ (${activeBet} PCT)`;
+        actionBtn.classList.add('btn-wait');
+      } else {
+        actionBtn.textContent = 'PARIAZĂ';
+        actionBtn.classList.add('btn-bet');
+      }
+    } else if (gameState === 'FLYING') {
+      if (activeBet > 0 && !cashedOut) {
+        let currentWin = (activeBet * currentMult).toFixed(2);
+        actionBtn.textContent = `RETRAGE ${currentWin} PCT`;
+        actionBtn.classList.add('btn-cashout');
+      } else {
+        actionBtn.textContent = cashedOut ? 'RETRAS!' : 'RUNDĂ ÎN DESFĂȘURARE';
+        actionBtn.classList.add('btn-disabled');
+      }
+    }
+  }
+
+  function startWaitingPhase() {
+    gameState = 'WAITING';
+    gameArea.classList.remove('crashed', 'cashed');
+    currentMult = 1.00;
+    multText.textContent = '1.00x';
+    updateButton();
+    
+    let timeLeft = 4.0;
+    const interval = setInterval(() => {
+      timeLeft -= 0.1;
+      statusText.textContent = `DECOLARE ÎN ${timeLeft.toFixed(1)}s`;
+      if (timeLeft <= 0) {
+        clearInterval(interval);
+        startFlyingPhase();
+      }
+    }, 100);
+  }
+
+  function startFlyingPhase() {
+    gameState = 'FLYING';
+    cashedOut = false;
+    if (!hasBetNextRound) activeBet = 0;
+    hasBetNextRound = false;
+    
+    crashPoint = generateCrashPoint();
+    startTime = performance.now();
+    statusText.textContent = activeBet > 0 ? 'ÎN ZBOR...' : 'URMĂREȘTI RUNDA';
+    playTone(300, 'sine', 0.2);
+    updateButton();
+  }
+
+  function triggerCrash() {
+    gameState = 'CRASHED';
+    gameArea.classList.remove('cashed');
+    gameArea.classList.add('crashed');
+    multText.textContent = `${crashPoint.toFixed(2)}x`;
+    statusText.textContent = 'A ZBURAT DEPARTE!';
+    activeBet = 0;
+    
+    playTone(150, 'sawtooth', 0.4, 0.15);
+    
+    history.unshift(crashPoint);
+    if (history.length > 15) history.pop();
+    localStorage.setItem('crash_history', JSON.stringify(history));
+    
+    updateUI();
+    updateButton();
+    setTimeout(startWaitingPhase, 3000);
+  }
+
+  function resizeCanvas() {
+    canvas.width = gameArea.clientWidth * window.devicePixelRatio;
+    canvas.height = gameArea.clientHeight * window.devicePixelRatio;
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function drawGraph(elapsedSec) {
+    const w = gameArea.clientWidth;
+    const h = gameArea.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+    if (gameState === 'WAITING') return;
+
+    const progress = Math.min(1, elapsedSec / 8);
+    const endX = 30 + (w - 80) * progress;
+    const endY = (h - 30) - (h - 90) * Math.pow(progress, 0.85);
+
+    const grad = ctx.createLinearGradient(0, endY, 0, h);
+    grad.addColorStop(0, gameState === 'CRASHED' ? 'rgba(229, 9, 20, 0.3)' : 'rgba(229, 9, 20, 0.45)');
+    grad.addColorStop(1, 'rgba(229, 9, 20, 0.0)');
+
+    ctx.beginPath();
+    ctx.moveTo(30, h - 30);
+    ctx.quadraticCurveTo(endX * 0.5, h - 30, endX, endY);
+    ctx.lineTo(endX, h - 30);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(30, h - 30);
+    ctx.quadraticCurveTo(endX * 0.5, h - 30, endX, endY);
+    ctx.strokeStyle = '#e50914';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    if (gameState === 'FLYING') {
+      ctx.save();
+      ctx.translate(endX, endY);
+      ctx.rotate(-0.35 * progress);
+      ctx.font = '32px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = '#e50914';
+      ctx.shadowBlur = 15;
+      ctx.fillText('✈️', 0, 0);
+      ctx.restore();
+    }
+  }
+
+  function gameLoop(now) {
+    if (gameState === 'FLYING') {
+      const elapsedSec = (now - startTime) / 1000;
+      currentMult = Math.pow(Math.E, 0.065 * elapsedSec);
+      
+      if (currentMult >= crashPoint) {
+        triggerCrash();
+      } else {
+        multText.textContent = `${currentMult.toFixed(2)}x`;
+        if (activeBet > 0 && !cashedOut) updateButton();
+      }
+      drawGraph(elapsedSec);
+    } else if (gameState === 'CRASHED') {
+      drawGraph((performance.now() - startTime) / 1000);
+    } else {
+      drawGraph(0);
+    }
+    requestAnimationFrame(gameLoop);
+  }
+
+  updateUI();
+  startWaitingPhase();
+  requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
