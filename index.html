@@ -5,70 +5,100 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0e0e11">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Jet Cash - Aviator Game</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jet Cash">
+<title>Jet Cash - Aviator Crash Game</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23e50914%22/><text y=%22.9em%22 font-size=%2275%22 x=%2212%22>✈️</text></svg>">
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Jet%20Cash%22%2C%22short_name%22%3A%22Jet%20Cash%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230e0e11%22%2C%22theme_color%22%3A%22%230e0e11%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%23e50914%27%2F%3E%3Ctext%20y%3D%27.9em%27%20font-size%3D%2775%27%20x%3D%2712%27%3E%E2%9C%88%EF%B8%8F%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none; }
-  body { background-color: #0e0e11; color: #fff; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+  body { background-color: #0e0e11; color: #fff; display: flex; flex-direction: column; min-height: 100dvh; overflow-x: hidden; }
   
   /* Header */
-  .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #18191f; border-bottom: 1px solid #2a2b33; }
-  .logo { font-size: 20px; font-weight: 900; color: #e50914; letter-spacing: 1px; font-style: italic; }
-  .balance-box { background: #23252e; padding: 6px 14px; border-radius: 20px; font-weight: 700; color: #2ecc71; border: 1px solid #323542; font-size: 15px; display: flex; align-items: center; gap: 6px; }
-  .reset-btn { background: #323542; color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; cursor: pointer; display: none; }
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #18191f; border-bottom: 1px solid #2a2b33; position: sticky; top: 0; z-index: 20; }
+  .logo { font-size: 18px; font-weight: 900; color: #e50914; letter-spacing: 0.5px; font-style: italic; display: flex; align-items: center; gap: 6px; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .bonus-btn { background: linear-gradient(135deg, #f1c40f, #e67e22); color: #000; border: none; padding: 6px 10px; border-radius: 16px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .bonus-btn:disabled { background: #2a2b33; color: #777; cursor: default; }
+  .balance-box { background: #23252e; padding: 5px 12px; border-radius: 16px; font-weight: 700; color: #2ecc71; border: 1px solid #323542; font-size: 14px; display: flex; align-items: center; gap: 5px; }
+  .reset-btn { background: #323542; color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; cursor: pointer; display: none; }
+
+  /* Ad Slot Banner */
+  .ad-banner { background: #131419; border-bottom: 1px dashed #2a2b33; text-align: center; padding: 6px; font-size: 11px; color: #555; min-height: 46px; display: flex; align-items: center; justify-content: center; }
 
   /* History bar */
-  .history { display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; background: #131419; scrollbar-width: none; }
+  .history { display: flex; gap: 6px; padding: 7px 12px; overflow-x: auto; background: #131419; scrollbar-width: none; }
   .history::-webkit-scrollbar { display: none; }
-  .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .badge { padding: 3px 9px; border-radius: 10px; font-size: 11px; font-weight: 700; white-space: nowrap; }
   .badge.low { background: rgba(52, 152, 219, 0.2); color: #3498db; }
   .badge.mid { background: rgba(155, 89, 182, 0.2); color: #bb6bd9; }
   .badge.high { background: rgba(241, 196, 15, 0.2); color: #f1c40f; }
 
   /* Game Canvas Area */
-  .game-area { position: relative; flex: 1; background: radial-gradient(circle at bottom left, #2b1322 0%, #0e0e11 70%); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .game-area { position: relative; height: 230px; background: radial-gradient(circle at bottom left, #2b1322 0%, #0e0e11 70%); overflow: hidden; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #2a2b33; }
   canvas { width: 100%; height: 100%; display: block; }
   .multiplier-overlay { position: absolute; text-align: center; pointer-events: none; z-index: 5; }
-  .mult-text { font-size: 56px; font-weight: 900; text-shadow: 0 4px 20px rgba(0,0,0,0.8); transition: color 0.1s; }
-  .status-text { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; color: #aaa; }
-  .crashed .mult-text { color: #e50914; }
-  .crashed .status-text { color: #e50914; }
+  .mult-text { font-size: 48px; font-weight: 900; text-shadow: 0 4px 20px rgba(0,0,0,0.8); }
+  .status-text { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; color: #aaa; }
+  .crashed .mult-text, .crashed .status-text { color: #e50914; }
   .cashed .mult-text { color: #2ecc71; }
 
-  /* Controls */
-  .controls { background: #18191f; padding: 14px 16px 24px; border-top: 1px solid #2a2b33; display: flex; flex-direction: column; gap: 12px; }
-  .bet-row { display: flex; gap: 10px; align-items: center; }
-  .bet-input-wrap { flex: 1; display: flex; align-items: center; background: #0e0e11; border: 1px solid #323542; border-radius: 12px; padding: 4px; }
-  .step-btn { background: #23252e; color: #fff; border: none; width: 38px; height: 38px; border-radius: 8px; font-size: 20px; font-weight: bold; cursor: pointer; }
-  .step-btn:active { background: #323542; }
-  #betInput { width: 100%; background: transparent; border: none; color: #fff; text-align: center; font-size: 18px; font-weight: 800; outline: none; }
+  /* Dual Bet Panels */
+  .panels-container { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; background: #131419; }
+  .bet-card { background: #18191f; border: 1px solid #2a2b33; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .auto-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #aaa; padding-bottom: 4px; border-bottom: 1px solid #23252e; }
+  .switch-wrap { display: flex; align-items: center; gap: 6px; }
+  .auto-input { width: 65px; background: #0e0e11; border: 1px solid #323542; color: #f1c40f; border-radius: 6px; padding: 3px 6px; text-align: center; font-weight: 700; font-size: 13px; outline: none; }
   
-  .quick-bets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .q-btn { background: #23252e; border: 1px solid #323542; color: #ccc; padding: 6px 0; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .q-btn:active { background: #323542; color: #fff; }
+  .card-main { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; align-items: stretch; }
+  .left-col { display: flex; flex-direction: column; gap: 6px; }
+  .bet-input-wrap { display: flex; align-items: center; background: #0e0e11; border: 1px solid #323542; border-radius: 10px; padding: 2px; }
+  .step-btn { background: #23252e; color: #fff; border: none; width: 32px; height: 32px; border-radius: 7px; font-size: 18px; font-weight: bold; cursor: pointer; }
+  .bet-val { width: 100%; background: transparent; border: none; color: #fff; text-align: center; font-size: 16px; font-weight: 800; outline: none; }
+  .quick-bets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .q-btn { background: #23252e; border: 1px solid #323542; color: #bbb; padding: 4px 0; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
-  /* Main Action Button */
-  #actionBtn { width: 100%; height: 60px; border: none; border-radius: 14px; font-size: 20px; font-weight: 900; text-transform: uppercase; cursor: pointer; color: #fff; transition: transform 0.1s, background 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
-  #actionBtn:active { transform: scale(0.98); }
+  .act-btn { width: 100%; border: none; border-radius: 12px; font-size: 15px; font-weight: 900; text-transform: uppercase; cursor: pointer; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; padding: 6px; }
+  .act-btn small { font-size: 11px; font-weight: 600; opacity: 0.9; }
   .btn-bet { background: linear-gradient(135deg, #2ecc71, #27ae60); }
   .btn-wait { background: #e67e22; }
   .btn-cashout { background: linear-gradient(135deg, #f39c12, #d35400); animation: pulse 1s infinite; }
-  .btn-disabled { background: #323542; color: #777; cursor: not-allowed; }
+  .btn-disabled { background: #2a2b33; color: #777; cursor: not-allowed; }
 
   @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.6); }
-    70% { box-shadow: 0 0 0 12px rgba(243, 156, 18, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.5); }
+    70% { box-shadow: 0 0 0 8px rgba(243, 156, 18, 0); }
     100% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
   }
+
+  /* Live Bets Feed */
+  .live-section { padding: 10px 12px 24px; background: #0e0e11; flex: 1; }
+  .live-header { display: flex; justify-content: space-between; font-size: 12px; color: #888; font-weight: 700; margin-bottom: 8px; padding: 0 4px; }
+  .live-list { display: flex; flex-direction: column; gap: 5px; }
+  .live-row { display: flex; justify-content: space-between; align-items: center; background: #18191f; padding: 7px 10px; border-radius: 8px; font-size: 12px; border: 1px solid transparent; }
+  .live-row.won { background: rgba(46, 204, 113, 0.12); border-color: rgba(46, 204, 113, 0.35); }
+  .live-user { color: #ccc; font-weight: 600; }
+  .live-bet { color: #999; }
+  .live-mult { background: #23252e; padding: 2px 7px; border-radius: 6px; font-weight: 700; color: #bb6bd9; font-size: 11px; }
+  .live-win { color: #2ecc71; font-weight: 800; }
 </style>
 </head>
 <body>
 
   <div class="header">
     <div class="logo">✈️ JET CASH</div>
-    <div class="balance-box">
-      <span id="balanceDisplay">1000.00</span> <span style="font-size:12px;color:#888;">PCT</span>
-      <button id="resetBtn" class="reset-btn" title="Reîncarcă 1000 PCT" onclick="resetBalance()">↻</button>
+    <div class="header-right">
+      <button id="bonusBtn" class="bonus-btn" onclick="claimDailyBonus()">🎁 +500</button>
+      <div class="balance-box">
+        <span id="balanceDisplay">1000.00</span> <span style="font-size:10px;color:#888;">PCT</span>
+        <button id="resetBtn" class="reset-btn" onclick="resetBalance()">↻</button>
+      </div>
     </div>
+  </div>
+
+  <!-- SPAȚIU RECLAMĂ SUS (Lipește aici codul bannerului tău Adsterra / Monetag / AdSense) -->
+  <div class="ad-banner" id="adTop">
+    SPAȚIU RECLAMĂ BANNER (320x50)
   </div>
 
   <div class="history" id="historyBar"></div>
@@ -81,26 +111,79 @@
     </div>
   </div>
 
-  <div class="controls">
-    <div class="bet-row">
-      <div class="bet-input-wrap">
-        <button class="step-btn" onclick="adjustBet(-10)">-</button>
-        <input type="number" id="betInput" value="50" min="1" max="10000">
-        <button class="step-btn" onclick="adjustBet(10)">+</button>
+  <div class="panels-container">
+    <!-- PANOU PARIU 1 -->
+    <div class="bet-card">
+      <div class="auto-row">
+        <span>Pariu #1</span>
+        <div class="switch-wrap">
+          <input type="checkbox" id="autoCheck0"> <label for="autoCheck0">Auto Retragere la</label>
+          <input type="number" id="autoMult0" class="auto-input" value="2.00" step="0.1" min="1.1">x
+        </div>
+      </div>
+      <div class="card-main">
+        <div class="left-col">
+          <div class="bet-input-wrap">
+            <button class="step-btn" onclick="adjBet(0, -10)">-</button>
+            <input type="number" id="betInput0" class="bet-val" value="50" min="1">
+            <button class="step-btn" onclick="adjBet(0, 10)">+</button>
+          </div>
+          <div class="quick-bets">
+            <button class="q-btn" onclick="setBet(0, 10)">10</button>
+            <button class="q-btn" onclick="setBet(0, 50)">50</button>
+            <button class="q-btn" onclick="setBet(0, 100)">100</button>
+            <button class="q-btn" onclick="dblBet(0)">2X</button>
+          </div>
+        </div>
+        <button id="btn0" class="act-btn btn-bet" onclick="handleSlot(0)">PARIAZĂ</button>
       </div>
     </div>
-    <div class="quick-bets">
-      <button class="q-btn" onclick="setBet(10)">10</button>
-      <button class="q-btn" onclick="setBet(50)">50</button>
-      <button class="q-btn" onclick="setBet(100)">100</button>
-      <button class="q-btn" onclick="doubleBet()">2X</button>
+
+    <!-- PANOU PARIU 2 -->
+    <div class="bet-card">
+      <div class="auto-row">
+        <span>Pariu #2</span>
+        <div class="switch-wrap">
+          <input type="checkbox" id="autoCheck1"> <label for="autoCheck1">Auto Retragere la</label>
+          <input type="number" id="autoMult1" class="auto-input" value="3.00" step="0.1" min="1.1">x
+        </div>
+      </div>
+      <div class="card-main">
+        <div class="left-col">
+          <div class="bet-input-wrap">
+            <button class="step-btn" onclick="adjBet(1, -10)">-</button>
+            <input type="number" id="betInput1" class="bet-val" value="100" min="1">
+            <button class="step-btn" onclick="adjBet(1, 10)">+</button>
+          </div>
+          <div class="quick-bets">
+            <button class="q-btn" onclick="setBet(1, 10)">10</button>
+            <button class="q-btn" onclick="setBet(1, 50)">50</button>
+            <button class="q-btn" onclick="setBet(1, 100)">100</button>
+            <button class="q-btn" onclick="dblBet(1)">2X</button>
+          </div>
+        </div>
+        <button id="btn1" class="act-btn btn-bet" onclick="handleSlot(1)">PARIAZĂ</button>
+      </div>
     </div>
-    <button id="actionBtn" class="btn-bet" onclick="handleAction()">PARIAZĂ</button>
+  </div>
+
+  <!-- SPAȚIU RECLAMĂ JOS -->
+  <div class="ad-banner" id="adBottom" style="margin: 0 12px; border-radius: 10px; border: 1px dashed #2a2b33;">
+    SPAȚIU RECLAMĂ NATIVĂ / BANNER
+  </div>
+
+  <!-- PARIURI LIVE -->
+  <div class="live-section">
+    <div class="live-header">
+      <span>PARIURI LIVE (<span id="onlineCount">142</span> jucători)</span>
+      <span>CÂȘTIG (PCT)</span>
+    </div>
+    <div class="live-list" id="liveList"></div>
   </div>
 
 <script>
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  function playTone(freq, type, duration, vol = 0.1) {
+  function playTone(freq, type, duration, vol = 0.08) {
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -114,32 +197,58 @@
     osc.stop(audioCtx.currentTime + duration);
   }
 
-  let balance = parseFloat(localStorage.getItem('crash_balance')) || 1000.00;
-  let history = JSON.parse(localStorage.getItem('crash_history')) || [1.45, 3.20, 1.12, 8.54, 2.10];
+  let balance = parseFloat(localStorage.getItem('jc_balance')) || 1000.00;
+  let history = JSON.parse(localStorage.getItem('jc_history')) || [1.45, 3.20, 1.12, 8.54, 2.10];
   let gameState = 'WAITING';
   let currentMult = 1.00;
   let crashPoint = 1.00;
   let startTime = 0;
-  
-  let hasBetNextRound = false;
-  let activeBet = 0;
-  let cashedOut = false;
+
+  const slots = [
+    { queued: false, active: 0, cashed: false },
+    { queued: false, active: 0, cashed: false }
+  ];
+
+  const botNames = ['Alex_99', 'VladM', 'Andrei_B', 'CristinaK', 'MaxWin', 'Dima777', 'Elena_R', 'TurboJet', 'Ionut_P', 'RaduX', 'Sorin24', 'Nicu_MD'];
+  let liveBots = [];
 
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
   const multText = document.getElementById('multText');
   const statusText = document.getElementById('statusText');
-  const actionBtn = document.getElementById('actionBtn');
   const balanceDisplay = document.getElementById('balanceDisplay');
   const resetBtn = document.getElementById('resetBtn');
-  const betInput = document.getElementById('betInput');
+  const bonusBtn = document.getElementById('bonusBtn');
   const gameArea = document.getElementById('gameArea');
   const historyBar = document.getElementById('historyBar');
+  const liveList = document.getElementById('liveList');
+
+  function checkBonus() {
+    const lastClaim = parseInt(localStorage.getItem('jc_last_bonus') || '0');
+    if (Date.now() - lastClaim >= 86400000) {
+      bonusBtn.disabled = false;
+      bonusBtn.textContent = '🎁 +500';
+    } else {
+      bonusBtn.disabled = true;
+      bonusBtn.textContent = '✓ BONUS';
+    }
+  }
+
+  function claimDailyBonus() {
+    const lastClaim = parseInt(localStorage.getItem('jc_last_bonus') || '0');
+    if (Date.now() - lastClaim < 86400000) return;
+    balance += 500;
+    localStorage.setItem('jc_last_bonus', Date.now().toString());
+    playTone(700, 'triangle', 0.25);
+    checkBonus();
+    updateUI();
+  }
 
   function updateUI() {
     balanceDisplay.textContent = balance.toFixed(2);
-    localStorage.setItem('crash_balance', balance.toFixed(2));
-    resetBtn.style.display = (balance < 10 && activeBet === 0) ? 'inline-block' : 'none';
+    localStorage.setItem('jc_balance', balance.toFixed(2));
+    const totalInPlay = slots[0].active + slots[1].active;
+    resetBtn.style.display = (balance < 10 && totalInPlay === 0) ? 'inline-block' : 'none';
     
     historyBar.innerHTML = history.map(val => {
       let cls = val < 2 ? 'low' : (val < 5 ? 'mid' : 'high');
@@ -147,19 +256,15 @@
     }).join('');
   }
 
-  function resetBalance() {
-    balance = 1000.00;
-    updateUI();
+  function resetBalance() { balance = 1000.00; updateUI(); }
+  function adjBet(idx, delta) {
+    const inp = document.getElementById('betInput' + idx);
+    inp.value = Math.max(1, Math.min(balance, (parseFloat(inp.value) || 0) + delta));
   }
-
-  function adjustBet(amount) {
-    let val = parseFloat(betInput.value) || 0;
-    betInput.value = Math.max(1, Math.min(balance, val + amount));
-  }
-  function setBet(amount) { betInput.value = Math.min(balance, amount); }
-  function doubleBet() {
-    let val = parseFloat(betInput.value) || 10;
-    betInput.value = Math.min(balance, val * 2);
+  function setBet(idx, val) { document.getElementById('betInput' + idx).value = Math.min(balance, val); }
+  function dblBet(idx) {
+    const inp = document.getElementById('betInput' + idx);
+    inp.value = Math.min(balance, (parseFloat(inp.value) || 10) * 2);
   }
 
   function generateCrashPoint() {
@@ -168,61 +273,93 @@
     const crash = 0.96 / (1 - r);
     return Math.min(100, Math.max(1.01, Math.floor(crash * 100) / 100));
   }
+  function cashOutSlot(idx) {
+    const s = slots[idx];
+    if (s.active <= 0 || s.cashed) return;
+    s.cashed = true;
+    const win = s.active * currentMult;
+    balance += win;
+    s.active = 0;
+    gameArea.classList.add('cashed');
+    statusText.textContent = `CÂȘTIG PARIU #${idx+1}: +${win.toFixed(2)} PCT!`;
+    playTone(620, 'triangle', 0.15);
+    setTimeout(() => playTone(840, 'triangle', 0.22), 90);
+    updateButtons();
+    updateUI();
+  }
 
-  function handleAction() {
+  function handleSlot(idx) {
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    
+    const s = slots[idx];
+    const inp = document.getElementById('betInput' + idx);
+
     if (gameState === 'WAITING' || gameState === 'CRASHED') {
-      if (!hasBetNextRound) {
-        let bet = parseFloat(betInput.value);
+      if (!s.queued) {
+        const bet = parseFloat(inp.value);
         if (isNaN(bet) || bet <= 0 || bet > balance) return;
         balance -= bet;
-        activeBet = bet;
-        hasBetNextRound = true;
+        s.active = bet;
+        s.queued = true;
         playTone(440, 'sine', 0.1);
-        updateButton();
-        updateUI();
       } else {
-        balance += activeBet;
-        activeBet = 0;
-        hasBetNextRound = false;
-        updateButton();
-        updateUI();
+        balance += s.active;
+        s.active = 0;
+        s.queued = false;
       }
-    } else if (gameState === 'FLYING' && activeBet > 0 && !cashedOut) {
-      cashedOut = true;
-      let winAmount = activeBet * currentMult;
-      balance += winAmount;
-      activeBet = 0;
-      gameArea.classList.add('cashed');
-      statusText.textContent = `AI CÂȘTIGAT +${winAmount.toFixed(2)} PCT!`;
-      playTone(600, 'triangle', 0.15);
-      setTimeout(() => playTone(800, 'triangle', 0.25), 100);
-      updateButton();
+      updateButtons();
       updateUI();
+    } else if (gameState === 'FLYING' && s.active > 0 && !s.cashed) {
+      cashOutSlot(idx);
     }
   }
 
-  function updateButton() {
-    actionBtn.className = '';
-    if (gameState === 'WAITING' || gameState === 'CRASHED') {
-      if (hasBetNextRound) {
-        actionBtn.textContent = `ANULEAZĂ (${activeBet} PCT)`;
-        actionBtn.classList.add('btn-wait');
-      } else {
-        actionBtn.textContent = 'PARIAZĂ';
-        actionBtn.classList.add('btn-bet');
+  function updateButtons() {
+    [0, 1].forEach(idx => {
+      const btn = document.getElementById('btn' + idx);
+      const s = slots[idx];
+      btn.className = 'act-btn';
+      if (gameState === 'WAITING' || gameState === 'CRASHED') {
+        if (s.queued) {
+          btn.innerHTML = `ANULEAZĂ<small>${s.active.toFixed(0)} PCT</small>`;
+          btn.classList.add('btn-wait');
+        } else {
+          btn.innerHTML = `PARIAZĂ<small>RUNDA URMĂTOARE</small>`;
+          btn.classList.add('btn-bet');
+        }
+      } else if (gameState === 'FLYING') {
+        if (s.active > 0 && !s.cashed) {
+          const curWin = (s.active * currentMult).toFixed(2);
+          btn.innerHTML = `RETRAGE<small>${curWin} PCT</small>`;
+          btn.classList.add('btn-cashout');
+        } else {
+          btn.innerHTML = s.cashed ? `RETRAS!` : `ÎN AȘTEPTARE`;
+          btn.classList.add('btn-disabled');
+        }
       }
-    } else if (gameState === 'FLYING') {
-      if (activeBet > 0 && !cashedOut) {
-        let currentWin = (activeBet * currentMult).toFixed(2);
-        actionBtn.textContent = `RETRAGE ${currentWin} PCT`;
-        actionBtn.classList.add('btn-cashout');
-      } else {
-        actionBtn.textContent = cashedOut ? 'RETRAS!' : 'RUNDĂ ÎN DESFĂȘURARE';
-        actionBtn.classList.add('btn-disabled');
-      }
-    }
+    });
+  }
+
+  function generateBots() {
+    document.getElementById('onlineCount').textContent = 120 + Math.floor(Math.random() * 65);
+    const shuffled = [...botNames].sort(() => 0.5 - Math.random()).slice(0, 7);
+    liveBots = shuffled.map(name => ({
+      name,
+      bet: [20, 50, 100, 150, 200, 300, 500][Math.floor(Math.random() * 7)],
+      target: +(1.15 + Math.random() * 4.5).toFixed(2),
+      cashed: false
+    }));
+    renderBots();
+  }
+
+  function renderBots() {
+    liveList.innerHTML = liveBots.map(b => `
+      <div class="live-row ${b.cashed ? 'won' : ''}">
+        <span class="live-user">👤 ${b.name}</span>
+        <span class="live-bet">${b.bet} PCT</span>
+        <span>${b.cashed ? `<span class="live-mult">${b.target.toFixed(2)}x</span>` : '-'}</span>
+        <span class="${b.cashed ? 'live-win' : 'live-bet'}">${b.cashed ? '+' + (b.bet * b.target).toFixed(2) : '...'}</span>
+      </div>
+    `).join('');
   }
 
   function startWaitingPhase() {
@@ -230,9 +367,10 @@
     gameArea.classList.remove('crashed', 'cashed');
     currentMult = 1.00;
     multText.textContent = '1.00x';
-    updateButton();
+    generateBots();
+    updateButtons();
     
-    let timeLeft = 4.0;
+    let timeLeft = 4.5;
     const interval = setInterval(() => {
       timeLeft -= 0.1;
       statusText.textContent = `DECOLARE ÎN ${timeLeft.toFixed(1)}s`;
@@ -245,15 +383,16 @@
 
   function startFlyingPhase() {
     gameState = 'FLYING';
-    cashedOut = false;
-    if (!hasBetNextRound) activeBet = 0;
-    hasBetNextRound = false;
-    
+    [0, 1].forEach(idx => {
+      slots[idx].cashed = false;
+      if (!slots[idx].queued) slots[idx].active = 0;
+      slots[idx].queued = false;
+    });
     crashPoint = generateCrashPoint();
     startTime = performance.now();
-    statusText.textContent = activeBet > 0 ? 'ÎN ZBOR...' : 'URMĂREȘTI RUNDA';
+    statusText.textContent = (slots[0].active > 0 || slots[1].active > 0) ? 'ÎN ZBOR...' : 'URMĂREȘTI RUNDA';
     playTone(300, 'sine', 0.2);
-    updateButton();
+    updateButtons();
   }
 
   function triggerCrash() {
@@ -262,16 +401,16 @@
     gameArea.classList.add('crashed');
     multText.textContent = `${crashPoint.toFixed(2)}x`;
     statusText.textContent = 'A ZBURAT DEPARTE!';
-    activeBet = 0;
-    
+    slots[0].active = 0;
+    slots[1].active = 0;
     playTone(150, 'sawtooth', 0.4, 0.15);
     
     history.unshift(crashPoint);
     if (history.length > 15) history.pop();
-    localStorage.setItem('crash_history', JSON.stringify(history));
+    localStorage.setItem('jc_history', JSON.stringify(history));
     
     updateUI();
-    updateButton();
+    updateButtons();
     setTimeout(startWaitingPhase, 3000);
   }
 
@@ -290,30 +429,30 @@
 
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
     ctx.lineWidth = 1;
-    for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    for (let x = 0; x < w; x += 35) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 35) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
     if (gameState === 'WAITING') return;
 
     const progress = Math.min(1, elapsedSec / 8);
-    const endX = 30 + (w - 80) * progress;
-    const endY = (h - 30) - (h - 90) * Math.pow(progress, 0.85);
+    const endX = 25 + (w - 70) * progress;
+    const endY = (h - 25) - (h - 75) * Math.pow(progress, 0.85);
 
     const grad = ctx.createLinearGradient(0, endY, 0, h);
-    grad.addColorStop(0, gameState === 'CRASHED' ? 'rgba(229, 9, 20, 0.3)' : 'rgba(229, 9, 20, 0.45)');
+    grad.addColorStop(0, 'rgba(229, 9, 20, 0.4)');
     grad.addColorStop(1, 'rgba(229, 9, 20, 0.0)');
 
     ctx.beginPath();
-    ctx.moveTo(30, h - 30);
-    ctx.quadraticCurveTo(endX * 0.5, h - 30, endX, endY);
-    ctx.lineTo(endX, h - 30);
+    ctx.moveTo(25, h - 25);
+    ctx.quadraticCurveTo(endX * 0.5, h - 25, endX, endY);
+    ctx.lineTo(endX, h - 25);
     ctx.closePath();
     ctx.fillStyle = grad;
     ctx.fill();
 
     ctx.beginPath();
-    ctx.moveTo(30, h - 30);
-    ctx.quadraticCurveTo(endX * 0.5, h - 30, endX, endY);
+    ctx.moveTo(25, h - 25);
+    ctx.quadraticCurveTo(endX * 0.5, h - 25, endX, endY);
     ctx.strokeStyle = '#e50914';
     ctx.lineWidth = 4;
     ctx.stroke();
@@ -322,7 +461,7 @@
       ctx.save();
       ctx.translate(endX, endY);
       ctx.rotate(-0.35 * progress);
-      ctx.font = '32px Arial';
+      ctx.font = '28px Arial';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = '#e50914';
@@ -341,7 +480,25 @@
         triggerCrash();
       } else {
         multText.textContent = `${currentMult.toFixed(2)}x`;
-        if (activeBet > 0 && !cashedOut) updateButton();
+        [0, 1].forEach(idx => {
+          if (slots[idx].active > 0 && !slots[idx].cashed) {
+            const autoOn = document.getElementById('autoCheck' + idx).checked;
+            const autoTarget = parseFloat(document.getElementById('autoMult' + idx).value) || 2.0;
+            if (autoOn && currentMult >= autoTarget) {
+              cashOutSlot(idx);
+            }
+          }
+        });
+
+        let botChanged = false;
+        liveBots.forEach(b => {
+          if (!b.cashed && currentMult >= b.target) {
+            b.cashed = true;
+            botChanged = true;
+          }
+        });
+        if (botChanged) renderBots();
+        updateButtons();
       }
       drawGraph(elapsedSec);
     } else if (gameState === 'CRASHED') {
@@ -352,6 +509,7 @@
     requestAnimationFrame(gameLoop);
   }
 
+  checkBonus();
   updateUI();
   startWaitingPhase();
   requestAnimationFrame(gameLoop);
